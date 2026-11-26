@@ -2,8 +2,8 @@
 // DAM2 - ACCESO A DATOS
 // PRÁCTICA MONGODB - TIENDA ONLINE
 // ============================================================
-// Nombre:
-// Fecha:
+// Nombre: Adam Moises Perez De Andrade
+// Fecha: 26/11/2026
 //
 // Escribe debajo de cada enunciado la consulta correspondiente.
 // Utiliza la chuleta de MongoDB como referencia.
@@ -14,49 +14,85 @@
 
 // 1. Muestra todas las bases de datos disponibles.
 
+show dbs
+
 // 2. Selecciona la base de datos `tienda`.
+
+use tienda
 
 // 3. Lista todas sus colecciones.
 
+show collections
+
 // 4. Averigua cuántos documentos tiene cada colección.
+
+db.productos.find().count()
 
 // 5. Muestra todos los productos registrados.
 
+db.productos.find()
+
 // 6. Obtén un único producto.
+
+db.productos.findOne({codigo: 'P008'})
 
 // 7. Descubre qué categorías de productos existen.
 
+db.productos.distinct('categoria')
+
 // 8. Muestra únicamente el nombre y el precio de todos los
 // productos, sin mostrar su _id.
+
+db.productos.find({}, { nombre: 1, precio: 1, _id: 0 })
 
 // BLOQUE 2. CONSULTAS Y FILTROS
 // ============================================================
 
 // 9. Busca todos los productos de informática.
 
+db.productos.find({ categoria: "informatica" })
+
 // 10. Encuentra los productos cuyo precio sea superior a 100 €.
+
+db.productos.find({ precio: { $gt: 100 } })
 
 // 11. Busca los productos que cuestan entre 50 € y 500 €,
 // ambos incluidos.
 
+db.productos.find({ precio: { $gte: 50, $lte: 500 } })
+
 // 12. Localiza los productos que no tienen stock.
+
+db.productos.find({ stock: 0 })
 
 // 13. Encuentra los productos con stock superior a 10 unidades
 // y precio inferior a 100 €.
 
+db.productos.find({ stock: { $gt: 10 }, precio: { $lt: 100 } })
+
 // 14. Busca productos pertenecientes a las categorías
 // `audio` o `movil`.
+
+db.productos.find({categoria: { $in: ["audio", "movil"] } })
 
 // 15. Encuentra los productos que no pertenecen
 // a la categoría `informatica`.
 
+db.productos.find({ categoria: { $ne: "informatica" } })
+
 // 16. Busca productos que cuesten menos de 30 € o tengan
 // más de 50 unidades en stock.
 
+db.productos.find({$or: [{ precio: {$lt: 30 }}, {stock: {$gt: 50}}]})
+
 // 17. Encuentra productos cuyo precio no sea superior a 100 €.
+
+db.productos.find({precio: { $not: {$gt: 100}}})
 
 // 18. Localiza todos los productos cuyo nombre contenga
 // la palabra `móvil`, sin distinguir mayúsculas de minúsculas.
+
+db.productos.find({ nombre: { $regex: 'móvil', $options: 'i' } })
 
 // BLOQUE 3. CAMPOS, TIPOS Y ORDENACIÓN
 // ============================================================
