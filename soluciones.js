@@ -50,7 +50,21 @@ db.productos.find({}, { nombre: 1, precio: 1, _id: 0 })
 
 // 9. Busca todos los productos de informática.
 
-db.productos.find({ categoria: "informatica" })
+db.productos.aggregate([
+    {
+        $lookup: {
+            from: 'categorias',
+            localField: 'categoriaId',
+            foreignField: '_id',
+            as: 'categoria'
+        }
+    },
+    {
+        $match: {
+            'categoria.nombre': 'Informática'
+        }
+    }
+])
 
 // 10. Encuentra los productos cuyo precio sea superior a 100 €.
 
@@ -99,13 +113,23 @@ db.productos.find({ nombre: { $regex: 'móvil', $options: 'i' } })
 
 // 19. Encuentra los productos que tienen el campo `descuento`.
 
+db.productos.find({ descuento: { $exists: true } })
+
 // 20. Busca los productos que no tienen descuento definido.
+
+db.productos.find({ descuento: { $exists: false } })
 
 // 21. Comprueba qué productos tienen el precio almacenado
 // como número.
 
+db.productos.find({ precio: { $type: 'number' } })
+
 // 22. Encuentra los productos cuyo precio de venta
 // sea superior a su coste.
+
+
+
+
 
 // 23. Ordena los productos del más barato al más caro.
 
