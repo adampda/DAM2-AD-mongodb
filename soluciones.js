@@ -127,19 +127,34 @@ db.productos.find({ precio: { $type: 'number' } })
 // 22. Encuentra los productos cuyo precio de venta
 // sea superior a su coste.
 
-
-
-
+db.productos.find({ $expr: { $gt: ["$precio", "$coste"] } })
 
 // 23. Ordena los productos del más barato al más caro.
 
+db.productos.find().sort({ precio: 1 })  
+
 // 24. Obtén los tres productos más caros.
 
+db.productos.find().sort({ precio: -1 }).limit(3)
+
 // 25. Muestra los tres productos más baratos que tengan stock.
+
+db.productos.find({ stock: { $gt: 0 } }).sort({ precio: 1 }).limit(3)
 
 // 26. Implementa una paginación que muestre tres productos
 // por página, ordenados por _id.
 // Obtén las páginas 1, 2 y 3.
+
+db.productos.aggregate([
+  { $sort: { _id: 1 } },
+  {
+    $facet: {
+      pagina1: [{ $skip: 0 }, { $limit: 3 }],
+      pagina2: [{ $skip: 3 }, { $limit: 3 }],
+      pagina3: [{ $skip: 6 }, { $limit: 3 }]
+    }
+  }
+])
 
 // BLOQUE 4. INSERCIÓN Y ACTUALIZACIÓN
 // ============================================================
@@ -148,40 +163,84 @@ db.productos.find({ precio: { $type: 'number' } })
 // 27. Inserta un producto nuevo con código, nombre, categoría,
 // precio, coste, stock y etiquetas.
 
+db.productos.insertOne({codigo:'P999', nombre: 'Mayonesa', categoria: 'Comida', precio: 5.99, coste: 3.57, stock: 4, etiquetas: ['nuevo', 'cocina']})
+
 // 28. Inserta cinco productos adicionales en una única operación.
+
+db.productos.insertMany([
+    {codigo:'P998', nombre: 'Atún', categoria: 'Comida', precio: 6.99, coste: 3.57, stock: 6, etiquetas: ['nuevo', 'cocina']},
+    {codigo:'P997', nombre: 'TV QD Oled', categoria: 'Tecnología', precio: 1000.59, coste: 360.58, stock: 10, etiquetas: ['nuevo', 'chillout']},
+    {codigo:'P996', nombre: 'Teclado inalámbrico ACER', categoria: 'Informática', precio: 50.50, coste: 15.33, stock: 4, etiquetas: ['nuevo', 'gaming']},
+    {codigo:'P995', nombre: 'Optimus Prima', categoria: 'Juguete', precio: 5.99, coste: 3.57, stock: 8, etiquetas: ['nuevo', 'infantil']},
+    {codigo:'P994', nombre: 'Opel Corsa', categoria: 'Vehículos', precio: 1500.98, coste: 556.78, stock: 1, etiquetas: ['usado', 'vehiculo']}
+])
 
 // 29. Cambia el precio de uno de los productos insertados.
 
+db.productos.updateOne({ nombre: 'Atún' }, { $set: { precio: 14 } })
+
 // 30. Incrementa en 20 unidades su stock.
+
+db.productos.updateOne({ nombre: 'Atún' }, { $set: { stock: 2 } })
 
 // 31. Reduce el precio de todos los productos de una categoría
 // multiplicándolo por 0.9.
 
+db.productos.updateMany({categoria: 'comida'}, {$set: {precio: 0.9}})
+
 // 32. Añade un campo `activo` con valor true
 // a todos los productos.
 
+db.productos.updateMany({}, {$set: {activo: true}}, {upsert: true})
+
 // 33. Cambia el nombre del campo `activo` por `disponible`.
 
+db.productos.updateMany({}, { $rename: { activo: 'disponible' } })
+
 // 34. Elimina el campo `disponible` de un producto.
+
+db.productos.updateOne({nombre: 'Atún'}, {$unset: {disponible: ''}})
 
 // 35. Realiza una operación upsert sobre un producto
 // con código `P999`.
 // Si existe, actualízalo; si no, insértalo.
 
+db.productos.updateOne({nombre: 'Atún'}, {$set: {disponible: true}}, {upsert: true}) //Vuelvo a ponerle ese campo porque ya existe un P999 que cree antes
+
 // 36. Sustituye completamente uno de los documentos de prueba,
 // conservando su _id.
+
+db.productos.replaceOne(
+  { nombre: "Atún" }, 
+  {
+    nombre: "Atún en aceite de oliva",
+    precio: 3.10,
+    marca: "Calvo"
+  }
+)
 
 // BLOQUE 5. ELIMINACIÓN
 // ============================================================
 
 // 37. Elimina un producto concreto utilizando su código.
 
+db.productos.deleteOne({codigo: 'P999'})
+
 // 38. Elimina todos los productos de prueba cuyo stock sea cero.
+
+db.productos.deleteMany({ stock: 0 })
 
 // 39. Crea una colección temporal, inserta varios documentos
 // y vacíala sin eliminar la colección.
 
+db.aviones.insertMany([
+  { modelo: "Boeing 737", capacidad: 189, aerolinea: "Iberia" },
+  { modelo: "Airbus A320", capacidad: 180, aerolinea: "Vueling" }
+])
+
 // 40. Elimina completamente la colección temporal.
+
+db.aviones.drop()
 
 // BLOQUE 6. ARRAYS Y DOCUMENTOS ANIDADOS
 // ============================================================
